@@ -9,30 +9,34 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .hidden { display: none !important; }
 #hud { position: fixed; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 10; }
-.hud-left { background: rgba(12,22,30,0.62); border: 1px solid rgba(255,255,255,0.22); color: #f8fafc; padding: 5px 10px; border-radius: 10px; }
-.title { font-weight: 800; font-size: 0.85rem; }
-#timeBadge { font-size: 0.7rem; font-weight: 700; color: #fde68a; margin-left: 5px; }
-.sub { font-size: 0.7rem; color: #dbeafe; margin-top: 1px; }
+.hud-left { background: rgba(12,22,30,0.62); border: 1px solid rgba(255,255,255,0.22); color: #f8fafc; padding: 5px 9px; border-radius: 10px; }
+.title { font-weight: 800; font-size: 0.82rem; }
+#timeBadge { font-size: 0.68rem; font-weight: 700; color: #fde68a; margin-left: 5px; }
+.sub { font-size: 0.68rem; color: #dbeafe; margin-top: 1px; }
 .hud-right { display: flex; gap: 5px; pointer-events: auto; }
-.hud-btn { background: rgba(12,22,30,0.74); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 6px 9px; border-radius: 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
-.hud-btn.sleep { background: rgba(37,99,235,0.9); border-color: #93c5fd; }
-#buildBar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; background: rgba(12,22,30,0.68); border: 1px solid rgba(255,255,255,0.22); padding: 5px 7px; border-radius: 12px; z-index: 14; }
-#buildBar button { background: rgba(30,41,59,0.88); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25); padding: 6px 9px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.hud-btn { background: rgba(12,22,30,0.74); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 6px 8px; border-radius: 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+.hud-btn.sleep { background: rgba(37,99,235,0.92); border-color: #93c5fd; }
+.hud-btn.drive { background: rgba(217,119,6,0.92); border-color: #fde68a; }
+#buildBar { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; background: rgba(12,22,30,0.66); border: 1px solid rgba(255,255,255,0.2); padding: 4px 6px; border-radius: 11px; z-index: 14; }
+#buildBar button { background: rgba(30,41,59,0.88); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25); padding: 5px 8px; border-radius: 7px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 #buildBar button:active { background: rgba(56,189,248,0.85); }
 #sleepFade { position: fixed; inset: 0; background: #020617; color: #fef3c7; display: grid; place-items: center; font-size: 1.2rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.45s ease; z-index: 40; }
 #sleepFade.show { opacity: 1; }
-#controlsHint { position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%); background: rgba(12,22,30,0.52); color: #f1f5f9; font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap; z-index: 10; }
-#touchUI { position: fixed; left: 12px; right: 12px; bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 12; }
-.dpad { display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto; }
-.dpad-mid { display: flex; gap: 5px; }
-#touchUI button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35); background: rgba(15,23,42,0.58); color: #fff; font-size: 0.95rem; font-weight: 700; display: grid; place-items: center; padding: 0; touch-action: none; }
+#controlsHint { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); background: rgba(12,22,30,0.52); color: #f1f5f9; font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap; z-index: 10; }
+#touchUI { position: fixed; left: 10px; right: 10px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 12; }
+.dpad { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto; }
+.dpad-mid { display: flex; gap: 4px; }
+.right-pad { display: flex; align-items: flex-end; gap: 6px; pointer-events: auto; }
+#touchUI button { width: 42px; height: 42px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.35); background: rgba(15,23,42,0.56); color: #fff; font-size: 0.92rem; font-weight: 700; display: grid; place-items: center; padding: 0; touch-action: none; }
 #touchUI button:active { background: rgba(56,189,248,0.82); }
-#touchUI button.jump { width: 58px; height: 58px; border-radius: 50%; background: rgba(14,116,144,0.86); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; pointer-events: auto; }
-@media (max-height: 480px) {
-  #touchUI button { width: 40px; height: 40px; }
-  #touchUI button.jump { width: 52px; height: 52px; font-size: 0.64rem; }
-  #buildBar { bottom: 6px; padding: 4px 6px; }
-  #buildBar button { padding: 5px 8px; font-size: 0.68rem; }
+#touchUI button.run { width: 42px; height: 42px; border-radius: 50%; background: rgba(71,85,105,0.72); font-size: 0.62rem; font-weight: 800; }
+#touchUI button.run.on { background: rgba(22,163,74,0.9); border-color: #86efac; }
+#touchUI button.jump { width: 52px; height: 52px; border-radius: 50%; background: rgba(14,116,144,0.86); font-size: 0.64rem; font-weight: 800; }
+@media (max-height: 460px) {
+  #touchUI button { width: 38px; height: 38px; }
+  #touchUI button.run { width: 38px; height: 38px; font-size: 0.58rem; }
+  #touchUI button.jump { width: 46px; height: 46px; font-size: 0.6rem; }
+  #buildBar { bottom: 5px; }
 }
 @media (hover: hover) and (pointer: fine) { #touchUI { display: none; } }
 @media (hover: none) and (pointer: coarse) { #controlsHint { display: none; } }
