@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Winds Village 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="hud">
+    <div class="hud-left">
+      <div class="title">Winds Village 3D</div>
+      <div class="sub" id="statusText">Walk inside any house!</div>
+    </div>
+    <button id="camBtn" class="hud-btn" type="button">Cam: 3rd</button>
+  </div>
+  <div id="controlsHint">WASD Move · Drag Mouse Look · Shift Run · Space Jump</div>
+  <div id="touchUI">
+    <div class="dpad">
+      <button data-dir="up" type="button">▲</button>
+      <div class="dpad-mid">
+        <button data-dir="left" type="button">◀</button>
+        <button data-dir="down" type="button">▼</button>
+        <button data-dir="right" type="button">▶</button>
+      </div>
+    </div>
+    <div class="action-btns">
+      <button id="turnLeftBtn" type="button">↺</button>
+      <button id="turnRightBtn" type="button">↻</button>
+      <button id="jumpBtn" class="jump" type="button">JUMP</button>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
