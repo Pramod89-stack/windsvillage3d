@@ -10,9 +10,10 @@
   <div id="hud">
     <div class="hud-left">
       <div class="title">Winds Village 3D <span id="timeBadge">Day</span></div>
-      <div class="sub" id="statusText">Walk inside any house!</div>
+      <div class="sub" id="statusText">Explore houses, stairs &amp; vehicles!</div>
     </div>
     <div class="hud-right">
+      <button id="driveBtn" class="hud-btn drive hidden" type="button">Drive</button>
       <button id="sleepBtn" class="hud-btn sleep hidden" type="button">Sleep</button>
       <button id="timeBtn" class="hud-btn" type="button">Sunset</button>
       <button id="camBtn" class="hud-btn" type="button">3rd</button>
@@ -27,7 +28,7 @@
     <button id="undoBtn" type="button">Undo</button>
   </div>
   <div id="sleepFade"><span>Resting until morning...</span></div>
-  <div id="controlsHint">WASD Move · Drag Look · Space Jump · E Sleep</div>
+  <div id="controlsHint">WASD Move · Drag Look · Shift Run · Space Jump · E Action</div>
   <div id="touchUI">
     <div class="dpad">
       <button data-dir="up" type="button">▲</button>
@@ -37,10 +38,14 @@
         <button data-dir="right" type="button">▶</button>
       </div>
     </div>
-    <button id="jumpBtn" class="jump" type="button">JUMP</button>
+    <div class="right-pad">
+      <button id="runBtn" class="run" type="button">RUN</button>
+      <button id="jumpBtn" class="jump" type="button">JUMP</button>
+    </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="game.js"></script>
   <script src="build.js"></script>
+  <script src="vehicles.js"></script>
 </body>
 </html>
