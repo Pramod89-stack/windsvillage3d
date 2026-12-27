@@ -1,10 +1,17 @@
 (function () {
   "use strict";
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("selectstart", (e) => e.preventDefault());
+
   const statusEl = document.getElementById("statusText");
+  const timeBadge = document.getElementById("timeBadge");
+  const timeBtn = document.getElementById("timeBtn");
+  const sleepBtn = document.getElementById("sleepBtn");
+  const sleepFade = document.getElementById("sleepFade");
   const camBtn = document.getElementById("camBtn");
+  const fsBtn = document.getElementById("fsBtn");
+
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fd0e8);
-  scene.fog = new THREE.FogExp2(0x9fd0e8, 0.0055);
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 360);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
@@ -12,10 +19,11 @@
   renderer.shadowMap.enabled = true;
   document.body.appendChild(renderer.domElement);
 
-  const mat = (c, r, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r ?? 0.9, emissive: e ?? 0, emissiveIntensity: e ? 0.9 : 0 });
+  const mat = (c, r, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r ?? 0.9, emissive: e ?? 0, emissiveIntensity: e ? 1 : 0 });
   const box = (w, h, d, m, x, y, z, p) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; (p || scene).add(o); return o; };
 
-  scene.add(new THREE.HemisphereLight(0xeef8ff, 0x4f7a3e, 0.95));
+  const hemi = new THREE.HemisphereLight(0xeef8ff, 0x4f7a3e, 0.95);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.3);
   sun.position.set(55, 85, 40); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -32,7 +40,10 @@
   const wTop = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.05, 0.12, 16), mat(0x38bdf8, 0.2));
   wTop.position.y = 0.88; scene.add(wTop);
   box(0.32, 3.6, 0.32, mat(0x5a3d28), 0, 2, 0);
-  box(0.8, 0.8, 0.8, mat(0xffd166, 0.4, 0xffa62b), 0, 4, 0);
+  const lamps = [];
+  const cLamp = box(0.8, 0.8, 0.8, mat(0xffd166, 0.4, 0xffa62b), 0, 4, 0);
+  lamps.push(cLamp.material);
+  const cLight = new THREE.PointLight(0xffb347, 0.8, 22); cLight.position.set(0, 4.2, 0); scene.add(cLight);
 
   const roadMat = mat(0xc2aa82, 0.95);
   const ring = new THREE.Mesh(new THREE.RingGeometry(20, 25, 64), roadMat);
@@ -41,8 +52,7 @@
   const river = new THREE.Mesh(new THREE.PlaneGeometry(16, 280), new THREE.MeshStandardMaterial({ color: 0x2a9df4, roughness: 0.25, transparent: true, opacity: 0.88 }));
   river.rotation.x = -Math.PI / 2; river.position.set(58, 0.06, 0); scene.add(river);
   const bankMat = mat(0xb99d6e, 1);
-  box(2.2, 0.12, 280, bankMat, 49.4, 0.04, 0);
-  box(2.2, 0.12, 280, bankMat, 66.6, 0.04, 0);
+  box(2.2, 0.12, 280, bankMat, 49.4, 0.04, 0); box(2.2, 0.12, 280, bankMat, 66.6, 0.04, 0);
   const wood = mat(0x7c5333);
   box(21, 0.4, 6, wood, 58, 0.45, 0);
   [-2.8, 2.8].forEach((rz) => { box(21, 0.22, 0.22, wood, 58, 1.55, rz); for (let px = 49; px <= 67; px += 4.5) box(0.28, 1.2, 0.28, wood, px, 1, rz); });
@@ -65,9 +75,11 @@
     box(2.1, 0.45, 3, mat(0x6b4423), -2.2, 0.38, -1.6, g);
     box(1.95, 0.25, 2.2, mat(i % 2 ? 0xdc2626 : 0x2563eb), -2.2, 0.68, -1.9, g);
     box(1.4, 0.2, 0.6, mat(0xf8fafc), -2.2, 0.68, -0.55, g);
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), mat(0xffe08a, 0.3, 0xffa62b));
+    const lm = mat(0xffe08a, 0.3, 0xffa62b); lamps.push(lm);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), lm);
     lamp.position.set(0, 3, 0.4); g.add(lamp);
-    scene.add(g); houses.push({ name: "House " + (i + 1), x, z });
+    const pl = new THREE.PointLight(0xffb866, 0.6, 12); pl.position.set(0, 2.8, 0.4); g.add(pl);
+    scene.add(g); houses.push({ name: "House " + (i + 1), x, z, ang, pl });
   }
 
   for (let i = 0; i < 6; i++) {
@@ -97,21 +109,78 @@
   const legR = box(0.32, 0.85, 0.32, mat(0x1e293b), 0.22, 0.42, 0, player);
   scene.add(player);
 
+  // Day / Sunset / Night states
+  const times = [
+    { name: "Day", next: "Sunset", sky: 0x9fd0e8, hemiI: 0.95, sunI: 1.3, sunC: 0xfff1d6, lampI: 0.4, ptI: 0.4 },
+    { name: "Sunset", next: "Night", sky: 0xf4a261, hemiI: 0.65, sunI: 0.95, sunC: 0xff8c42, lampI: 1.1, ptI: 1.2 },
+    { name: "Night", next: "Day", sky: 0x0f172a, hemiI: 0.28, sunI: 0.22, sunC: 0x93c5fd, lampI: 1.8, ptI: 2.2 }
+  ];
+  let timeIdx = 0, sleeping = false;
+  function applyTime(idx) {
+    timeIdx = idx % times.length;
+    const t = times[timeIdx];
+    scene.background = new THREE.Color(t.sky);
+    scene.fog = new THREE.FogExp2(t.sky, 0.0055);
+    hemi.intensity = t.hemiI; sun.intensity = t.sunI; sun.color.setHex(t.sunC);
+    lamps.forEach((lm) => (lm.emissiveIntensity = t.lampI));
+    cLight.intensity = t.ptI * 1.3;
+    houses.forEach((h) => (h.pl.intensity = t.ptI));
+    timeBadge.textContent = t.name; timeBtn.textContent = t.next;
+  }
+  applyTime(0);
+  timeBtn.onclick = () => applyTime(timeIdx + 1);
+
+  function doSleep() {
+    if (sleeping) return;
+    sleeping = true; sleepFade.classList.add("show");
+    setTimeout(() => { applyTime(0); }, 550);
+    setTimeout(() => { sleepFade.classList.remove("show"); sleeping = false; }, 1250);
+  }
+  sleepBtn.onclick = doSleep;
+
+  // Collision check (solid walls with open center doorway!)
+  function canStand(x, z) {
+    if (Math.hypot(x, z) < 3.0) return false;
+    for (let i = 0; i < houses.length; i++) {
+      const h = houses[i], dx = x - h.x, dz = z - h.z;
+      const ca = Math.cos(h.ang), sa = Math.sin(h.ang);
+      const lx = dx * ca - dz * sa, lz = dx * sa + dz * ca;
+      if (Math.abs(lx) < 4.5 && Math.abs(lz + 3.52) < 0.72) return false;
+      if (Math.abs(lz) < 4.0 && Math.abs(lx + 4.02) < 0.72) return false;
+      if (Math.abs(lz) < 4.0 && Math.abs(lx - 4.02) < 0.72) return false;
+      if (Math.abs(lz - 3.52) < 0.72 && Math.abs(lx) > 0.92 && Math.abs(lx) < 4.5) return false;
+    }
+    return true;
+  }
+
   const keys = {}, touch = {};
   let yaw = 0, pitch = 0.25, fp = false, vy = 0, gr = true, wc = 0, drag = false, lx = 0, ly = 0;
-  onkeydown = (e) => (keys[e.code] = true); onkeyup = (e) => (keys[e.code] = false);
+  onkeydown = (e) => { keys[e.code] = true; if (e.code === "KeyE" && !sleepBtn.classList.contains("hidden")) doSleep(); };
+  onkeyup = (e) => (keys[e.code] = false);
   renderer.domElement.onpointerdown = (e) => { drag = true; lx = e.clientX; ly = e.clientY; };
   onpointerup = () => (drag = false);
   onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - lx) * 0.005; pitch = Math.max(-0.2, Math.min(0.85, pitch + (e.clientY - ly) * 0.004)); lx = e.clientX; ly = e.clientY; };
-  camBtn.onclick = () => { fp = !fp; player.visible = !fp; camBtn.textContent = fp ? "Cam: 1st" : "Cam: 3rd"; };
+  camBtn.onclick = () => { fp = !fp; player.visible = !fp; camBtn.textContent = fp ? "1st" : "3rd"; };
+
+  fsBtn.onclick = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+      } else { await document.exitFullscreen(); }
+    } catch (_) {}
+  };
 
   const bind = (el, k) => {
-    el.onpointerdown = (e) => { e.preventDefault(); touch[k] = true; };
-    el.onpointerup = el.onpointercancel = el.onpointerleave = () => (touch[k] = false);
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => { e.preventDefault(); touch[k] = true; });
+    el.addEventListener("pointerup", () => (touch[k] = false));
+    el.addEventListener("pointercancel", () => (touch[k] = false));
+    el.addEventListener("pointerleave", () => (touch[k] = false));
   };
   document.querySelectorAll("[data-dir]").forEach((b) => bind(b, b.dataset.dir));
   bind(document.getElementById("turnLeftBtn"), "tl"); bind(document.getElementById("turnRightBtn"), "tr");
-  document.getElementById("jumpBtn").onpointerdown = (e) => { e.preventDefault(); if (gr) { vy = 10.5; gr = false; } };
+  document.getElementById("jumpBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); if (gr) { vy = 10.5; gr = false; } });
   onresize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
 
   let lt = performance.now();
@@ -122,16 +191,18 @@
     let mf = (keys.KeyW || keys.ArrowUp || touch.up ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touch.down ? 1 : 0);
     let mr = (keys.KeyD || keys.ArrowRight || touch.right ? 1 : 0) - (keys.KeyA || keys.ArrowLeft || touch.left ? 1 : 0);
     const sp = (keys.ShiftLeft || keys.ShiftRight) ? 14 : 8.5;
-    if (mf || mr) {
+    if ((mf || mr) && !sleeping) {
       const l = Math.hypot(mf, mr); mf /= l; mr /= l;
       const dx = (-Math.sin(yaw) * mf + Math.cos(yaw) * mr) * sp * dt;
       const dz = (-Math.cos(yaw) * mf - Math.sin(yaw) * mr) * sp * dt;
-      player.position.x = Math.max(-130, Math.min(130, player.position.x + dx));
-      player.position.z = Math.max(-130, Math.min(130, player.position.z + dz));
+      const nx = Math.max(-130, Math.min(130, player.position.x + dx));
+      const nz = Math.max(-130, Math.min(130, player.position.z + dz));
+      if (canStand(nx, player.position.z)) player.position.x = nx;
+      if (canStand(player.position.x, nz)) player.position.z = nz;
       player.rotation.y = Math.atan2(dx, dz);
       wc += dt * 10; legL.rotation.x = Math.sin(wc) * 0.55; legR.rotation.x = -Math.sin(wc) * 0.55;
     } else { legL.rotation.x *= 0.8; legR.rotation.x *= 0.8; }
-    if (keys.Space && gr) { vy = 10.5; gr = false; }
+    if (keys.Space && gr && !sleeping) { vy = 10.5; gr = false; }
     vy -= 24 * dt; player.position.y += vy * dt;
     if (player.position.y <= 0) { player.position.y = 0; vy = 0; gr = true; }
     river.material.opacity = 0.84 + Math.sin(now * 0.002) * 0.05;
@@ -143,7 +214,8 @@
       camera.lookAt(player.position.x, player.position.y + 2, player.position.z);
     }
     const ins = houses.find((h) => Math.hypot(player.position.x - h.x, player.position.z - h.z) < 3.4);
-    statusEl.textContent = ins ? "Inside " + ins.name + " · Sleep & Build coming next!" : "Walk into any house or cross the bridge!";
+    sleepBtn.classList.toggle("hidden", !ins);
+    statusEl.textContent = ins ? "Inside " + ins.name + " · Tap Sleep to rest!" : "Cross the bridge or enter any house!";
     renderer.render(scene, camera);
   }
   requestAnimationFrame(loop);
