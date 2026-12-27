@@ -2,19 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Winds Village 3D</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="hud">
     <div class="hud-left">
-      <div class="title">Winds Village 3D</div>
+      <div class="title">Winds Village 3D <span id="timeBadge">Day</span></div>
       <div class="sub" id="statusText">Walk inside any house!</div>
     </div>
-    <button id="camBtn" class="hud-btn" type="button">Cam: 3rd</button>
+    <div class="hud-right">
+      <button id="sleepBtn" class="hud-btn sleep hidden" type="button">Sleep</button>
+      <button id="timeBtn" class="hud-btn" type="button">Sunset</button>
+      <button id="camBtn" class="hud-btn" type="button">3rd</button>
+      <button id="fsBtn" class="hud-btn" type="button">⛶</button>
+    </div>
   </div>
-  <div id="controlsHint">WASD Move · Drag Mouse Look · Shift Run · Space Jump</div>
+  <div id="sleepFade"><span>Resting until morning...</span></div>
+  <div id="controlsHint">WASD Move · Drag Look · Shift Run · Space Jump · E Sleep</div>
   <div id="touchUI">
     <div class="dpad">
       <button data-dir="up" type="button">▲</button>
