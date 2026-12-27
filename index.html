@@ -19,8 +19,15 @@
       <button id="fsBtn" class="hud-btn" type="button">⛶</button>
     </div>
   </div>
+  <div id="buildBar">
+    <button id="addHouseBtn" type="button">+House</button>
+    <button id="styleBtn" type="button">Style</button>
+    <button id="addTreeBtn" type="button">+Tree</button>
+    <button id="addLampBtn" type="button">+Lamp</button>
+    <button id="undoBtn" type="button">Undo</button>
+  </div>
   <div id="sleepFade"><span>Resting until morning...</span></div>
-  <div id="controlsHint">WASD Move · Drag Look · Shift Run · Space Jump · E Sleep</div>
+  <div id="controlsHint">WASD Move · Drag Look · Space Jump · E Sleep</div>
   <div id="touchUI">
     <div class="dpad">
       <button data-dir="up" type="button">▲</button>
@@ -30,13 +37,10 @@
         <button data-dir="right" type="button">▶</button>
       </div>
     </div>
-    <div class="action-btns">
-      <button id="turnLeftBtn" type="button">↺</button>
-      <button id="turnRightBtn" type="button">↻</button>
-      <button id="jumpBtn" class="jump" type="button">JUMP</button>
-    </div>
+    <button id="jumpBtn" class="jump" type="button">JUMP</button>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="game.js"></script>
+  <script src="build.js"></script>
 </body>
 </html>
