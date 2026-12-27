@@ -2,7 +2,6 @@
   "use strict";
   document.addEventListener("contextmenu", (e) => e.preventDefault());
   document.addEventListener("selectstart", (e) => e.preventDefault());
-
   const statusEl = document.getElementById("statusText");
   const timeBadge = document.getElementById("timeBadge");
   const timeBtn = document.getElementById("timeBtn");
@@ -22,17 +21,14 @@
   const mat = (c, r, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r ?? 0.9, emissive: e ?? 0, emissiveIntensity: e ? 1 : 0 });
   const box = (w, h, d, m, x, y, z, p) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; (p || scene).add(o); return o; };
 
-  const hemi = new THREE.HemisphereLight(0xeef8ff, 0x4f7a3e, 0.95);
-  scene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xeef8ff, 0x4f7a3e, 0.95); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.3);
-  sun.position.set(55, 85, 40); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.position.set(55, 85, 40); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   const sb = 70; sun.shadow.camera.left = -sb; sun.shadow.camera.right = sb; sun.shadow.camera.top = sb; sun.shadow.camera.bottom = -sb;
   scene.add(sun);
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), mat(0x5d9448, 0.95));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.4, 0.14, 32), mat(0xc8c1b4));
   plaza.position.y = 0.05; plaza.receiveShadow = true; scene.add(plaza);
   const well = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.7, 0.9, 16), mat(0x7c8087));
@@ -61,25 +57,32 @@
   const houses = [];
   function addHouse(x, z, ang, rc, i) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ang;
-    const wm = mat(0xf1e7d5, 0.85), tm = mat(0x5c3d2e);
+    const wallMat = mat(0xf1e7d5, 0.85), tm = mat(0x5c3d2e), roofMat = mat(rc, 0.78);
     box(8.4, 0.16, 7.4, mat(0x9b6b43), 0, 0.08, 0, g);
-    box(8.4, 3.8, 0.35, wm, 0, 1.9, -3.52, g);
-    box(0.35, 3.8, 7.4, wm, -4.02, 1.9, 0, g);
-    box(0.35, 3.8, 7.4, wm, 4.02, 1.9, 0, g);
-    box(3, 3.8, 0.35, wm, -2.7, 1.9, 3.52, g);
-    box(3, 3.8, 0.35, wm, 2.7, 1.9, 3.52, g);
-    box(2.4, 1.1, 0.35, wm, 0, 3.25, 3.52, g);
+    box(8.4, 3.8, 0.35, wallMat, 0, 1.9, -3.52, g);
+    box(0.35, 3.8, 7.4, wallMat, -4.02, 1.9, 0, g);
+    box(0.35, 3.8, 7.4, wallMat, 4.02, 1.9, 0, g);
+    box(3, 3.8, 0.35, wallMat, -2.7, 1.9, 3.52, g);
+    box(3, 3.8, 0.35, wallMat, 2.7, 1.9, 3.52, g);
+    box(2.4, 1.1, 0.35, wallMat, 0, 3.25, 3.52, g);
     box(2.65, 0.2, 0.45, tm, 0, 2.7, 3.52, g);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(6.9, 2.8, 4), mat(rc, 0.78));
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(6.9, 2.8, 4), roofMat);
     roof.rotation.y = Math.PI / 4; roof.position.y = 5.1; roof.castShadow = true; g.add(roof);
-    box(2.1, 0.45, 3, mat(0x6b4423), -2.2, 0.38, -1.6, g);
-    box(1.95, 0.25, 2.2, mat(i % 2 ? 0xdc2626 : 0x2563eb), -2.2, 0.68, -1.9, g);
-    box(1.4, 0.2, 0.6, mat(0xf8fafc), -2.2, 0.68, -0.55, g);
+    // Cozy Room Furniture: Bed, Blanket, Pillow, Rug, Side Table, Stool & Lantern
+    box(3.2, 0.05, 2.6, mat(i % 2 ? 0x9f1239 : 0x1e40af), 1.4, 0.18, -0.4, g);
+    box(2.2, 0.48, 3.1, mat(0x6b4423), -2.2, 0.4, -1.5, g);
+    box(2.0, 0.26, 2.25, mat(i % 2 ? 0xdc2626 : 0x2563eb), -2.2, 0.72, -1.8, g);
+    box(1.45, 0.22, 0.62, mat(0xf8fafc), -2.2, 0.72, -0.42, g);
+    box(1.2, 0.75, 1.2, mat(0x7c5333), 2.5, 0.54, -2.1, g);
+    box(0.7, 0.46, 0.7, mat(0x5c3d2e), 1.35, 0.39, -2.1, g);
     const lm = mat(0xffe08a, 0.3, 0xffa62b); lamps.push(lm);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), lm);
-    lamp.position.set(0, 3, 0.4); g.add(lamp);
-    const pl = new THREE.PointLight(0xffb866, 0.6, 12); pl.position.set(0, 2.8, 0.4); g.add(pl);
-    scene.add(g); houses.push({ name: "House " + (i + 1), x, z, ang, pl });
+    lamp.position.set(2.5, 1.15, -2.1); g.add(lamp);
+    const pl = new THREE.PointLight(0xffb866, 0.9, 13); pl.position.set(0, 2.7, -0.4); g.add(pl);
+    scene.add(g);
+    const hObj = { name: "House " + (i + 1), x, z, ang, g, roof, wallMat, roofMat, pl };
+    houses.push(hObj);
+    return hObj;
   }
 
   for (let i = 0; i < 6; i++) {
@@ -109,36 +112,28 @@
   const legR = box(0.32, 0.85, 0.32, mat(0x1e293b), 0.22, 0.42, 0, player);
   scene.add(player);
 
-  // Day / Sunset / Night states
   const times = [
-    { name: "Day", next: "Sunset", sky: 0x9fd0e8, hemiI: 0.95, sunI: 1.3, sunC: 0xfff1d6, lampI: 0.4, ptI: 0.4 },
-    { name: "Sunset", next: "Night", sky: 0xf4a261, hemiI: 0.65, sunI: 0.95, sunC: 0xff8c42, lampI: 1.1, ptI: 1.2 },
-    { name: "Night", next: "Day", sky: 0x0f172a, hemiI: 0.28, sunI: 0.22, sunC: 0x93c5fd, lampI: 1.8, ptI: 2.2 }
+    { name: "Day", next: "Sunset", sky: 0x9fd0e8, hemiI: 0.95, sunI: 1.3, sunC: 0xfff1d6, lampI: 0.4, ptI: 0.5 },
+    { name: "Sunset", next: "Night", sky: 0xf4a261, hemiI: 0.65, sunI: 0.95, sunC: 0xff8c42, lampI: 1.1, ptI: 1.3 },
+    { name: "Night", next: "Day", sky: 0x0f172a, hemiI: 0.28, sunI: 0.22, sunC: 0x93c5fd, lampI: 1.8, ptI: 2.3 }
   ];
-  let timeIdx = 0, sleeping = false;
+  let timeIdx = 0, sleeping = false, currentHouse = null;
   function applyTime(idx) {
-    timeIdx = idx % times.length;
-    const t = times[timeIdx];
-    scene.background = new THREE.Color(t.sky);
-    scene.fog = new THREE.FogExp2(t.sky, 0.0055);
+    timeIdx = idx % times.length; const t = times[timeIdx];
+    scene.background = new THREE.Color(t.sky); scene.fog = new THREE.FogExp2(t.sky, 0.0055);
     hemi.intensity = t.hemiI; sun.intensity = t.sunI; sun.color.setHex(t.sunC);
     lamps.forEach((lm) => (lm.emissiveIntensity = t.lampI));
-    cLight.intensity = t.ptI * 1.3;
-    houses.forEach((h) => (h.pl.intensity = t.ptI));
+    cLight.intensity = t.ptI * 1.3; houses.forEach((h) => (h.pl.intensity = t.ptI));
     timeBadge.textContent = t.name; timeBtn.textContent = t.next;
   }
-  applyTime(0);
-  timeBtn.onclick = () => applyTime(timeIdx + 1);
-
+  applyTime(0); timeBtn.onclick = () => applyTime(timeIdx + 1);
   function doSleep() {
-    if (sleeping) return;
-    sleeping = true; sleepFade.classList.add("show");
-    setTimeout(() => { applyTime(0); }, 550);
+    if (sleeping) return; sleeping = true; sleepFade.classList.add("show");
+    setTimeout(() => applyTime(0), 550);
     setTimeout(() => { sleepFade.classList.remove("show"); sleeping = false; }, 1250);
   }
   sleepBtn.onclick = doSleep;
 
-  // Collision check (solid walls with open center doorway!)
   function canStand(x, z) {
     if (Math.hypot(x, z) < 3.0) return false;
     for (let i = 0; i < houses.length; i++) {
@@ -155,39 +150,34 @@
 
   const keys = {}, touch = {};
   let yaw = 0, pitch = 0.25, fp = false, vy = 0, gr = true, wc = 0, drag = false, lx = 0, ly = 0;
-  onkeydown = (e) => { keys[e.code] = true; if (e.code === "KeyE" && !sleepBtn.classList.contains("hidden")) doSleep(); };
+  onkeydown = (e) => { keys[e.code] = true; if (e.code === "KeyE" && currentHouse) doSleep(); };
   onkeyup = (e) => (keys[e.code] = false);
   renderer.domElement.onpointerdown = (e) => { drag = true; lx = e.clientX; ly = e.clientY; };
   onpointerup = () => (drag = false);
-  onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - lx) * 0.005; pitch = Math.max(-0.2, Math.min(0.85, pitch + (e.clientY - ly) * 0.004)); lx = e.clientX; ly = e.clientY; };
+  onpointermove = (e) => { if (!drag) return; yaw -= (e.clientX - lx) * 0.0055; pitch = Math.max(-0.2, Math.min(0.95, pitch + (e.clientY - ly) * 0.0045)); lx = e.clientX; ly = e.clientY; };
   camBtn.onclick = () => { fp = !fp; player.visible = !fp; camBtn.textContent = fp ? "1st" : "3rd"; };
-
   fsBtn.onclick = async () => {
     try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
-      } else { await document.exitFullscreen(); }
+      if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); }
+      else { await document.exitFullscreen(); }
     } catch (_) {}
   };
-
-  const bind = (el, k) => {
-    el.addEventListener("contextmenu", (e) => e.preventDefault());
-    el.addEventListener("pointerdown", (e) => { e.preventDefault(); touch[k] = true; });
-    el.addEventListener("pointerup", () => (touch[k] = false));
-    el.addEventListener("pointercancel", () => (touch[k] = false));
-    el.addEventListener("pointerleave", () => (touch[k] = false));
-  };
-  document.querySelectorAll("[data-dir]").forEach((b) => bind(b, b.dataset.dir));
-  bind(document.getElementById("turnLeftBtn"), "tl"); bind(document.getElementById("turnRightBtn"), "tr");
-  document.getElementById("jumpBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); if (gr) { vy = 10.5; gr = false; } });
+  document.querySelectorAll("[data-dir]").forEach((b) => {
+    const k = b.dataset.dir;
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); touch[k] = true; });
+    b.addEventListener("pointerup", () => (touch[k] = false));
+    b.addEventListener("pointercancel", () => (touch[k] = false));
+    b.addEventListener("pointerleave", () => (touch[k] = false));
+  });
+  document.getElementById("jumpBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); if (gr && !sleeping) { vy = 10.5; gr = false; } });
   onresize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+
+  window.WV = { scene, player, houses, lamps, addHouse, box, mat, getYaw: () => yaw, getHouse: () => currentHouse, statusEl };
 
   let lt = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min((now - lt) / 1000, 0.05); lt = now;
-    if (touch.tl) yaw += 2.2 * dt; if (touch.tr) yaw -= 2.2 * dt;
     let mf = (keys.KeyW || keys.ArrowUp || touch.up ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touch.down ? 1 : 0);
     let mr = (keys.KeyD || keys.ArrowRight || touch.right ? 1 : 0) - (keys.KeyA || keys.ArrowLeft || touch.left ? 1 : 0);
     const sp = (keys.ShiftLeft || keys.ShiftRight) ? 14 : 8.5;
@@ -206,16 +196,27 @@
     vy -= 24 * dt; player.position.y += vy * dt;
     if (player.position.y <= 0) { player.position.y = 0; vy = 0; gr = true; }
     river.material.opacity = 0.84 + Math.sin(now * 0.002) * 0.05;
+
+    // Room check: hide roof and tighten camera when inside!
+    currentHouse = houses.find((h) => {
+      const dx = player.position.x - h.x, dz = player.position.z - h.z;
+      const ca = Math.cos(h.ang), sa = Math.sin(h.ang);
+      return Math.abs(dx * ca - dz * sa) < 3.9 && Math.abs(dx * sa + dz * ca) < 3.4;
+    }) || null;
+    houses.forEach((h) => (h.roof.visible = h !== currentHouse));
+
     if (fp) {
       camera.position.set(player.position.x, player.position.y + 2.25, player.position.z);
       camera.lookAt(player.position.x - Math.sin(yaw) * 10, player.position.y + 2.25 - Math.sin(pitch) * 6, player.position.z - Math.cos(yaw) * 10);
+    } else if (currentHouse) {
+      camera.position.set(player.position.x + Math.sin(yaw) * 5.2, player.position.y + 5.6, player.position.z + Math.cos(yaw) * 5.2);
+      camera.lookAt(currentHouse.x, 1.0, currentHouse.z);
     } else {
       camera.position.set(player.position.x + Math.sin(yaw) * 10.5, player.position.y + 3.4 + Math.sin(pitch) * 6, player.position.z + Math.cos(yaw) * 10.5);
       camera.lookAt(player.position.x, player.position.y + 2, player.position.z);
     }
-    const ins = houses.find((h) => Math.hypot(player.position.x - h.x, player.position.z - h.z) < 3.4);
-    sleepBtn.classList.toggle("hidden", !ins);
-    statusEl.textContent = ins ? "Inside " + ins.name + " · Tap Sleep to rest!" : "Cross the bridge or enter any house!";
+    sleepBtn.classList.toggle("hidden", !currentHouse);
+    statusEl.textContent = currentHouse ? "Inside " + currentHouse.name + " · Bed & room view · Tap Sleep!" : "Use Build Bar below to add houses, trees & lamps!";
     renderer.render(scene, camera);
   }
   requestAnimationFrame(loop);
