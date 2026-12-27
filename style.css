@@ -1,18 +1,34 @@
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #87b8d4; font-family: system-ui, sans-serif; touch-action: none; }
-canvas { display: block; width: 100%; height: 100%; }
-#hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
-.hud-left { background: rgba(12,22,30,0.65); border: 1px solid rgba(255,255,255,0.22); color: #f8fafc; padding: 8px 12px; border-radius: 12px; }
-.title { font-weight: 800; font-size: 0.95rem; }
-.sub { font-size: 0.76rem; color: #dbeafe; margin-top: 2px; }
-.hud-btn { pointer-events: auto; background: rgba(12,22,30,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 8px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-#controlsHint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(12,22,30,0.58); color: #f1f5f9; font-size: 0.78rem; padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; z-index: 10; }
-#touchUI { position: fixed; left: 14px; right: 14px; bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 12; }
-.dpad { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; }
-.dpad-mid { display: flex; gap: 6px; }
-#touchUI button { width: 46px; height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35); background: rgba(15,23,42,0.58); color: #fff; font-size: 1rem; font-weight: 700; }
-#touchUI button:active { background: rgba(56,189,248,0.8); }
-.action-btns { display: flex; gap: 8px; pointer-events: auto; }
-.action-btns .jump { width: 64px; background: rgba(14,116,144,0.78); font-size: 0.8rem; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.hidden { display: none !important; }
+#hud { position: fixed; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 10; }
+.hud-left { background: rgba(12,22,30,0.62); border: 1px solid rgba(255,255,255,0.22); color: #f8fafc; padding: 6px 10px; border-radius: 10px; }
+.title { font-weight: 800; font-size: 0.88rem; }
+#timeBadge { font-size: 0.72rem; font-weight: 700; color: #fde68a; margin-left: 6px; }
+.sub { font-size: 0.72rem; color: #dbeafe; margin-top: 1px; }
+.hud-right { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+.hud-btn { background: rgba(12,22,30,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 7px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.hud-btn.sleep { background: rgba(37,99,235,0.88); border-color: #93c5fd; }
+#sleepFade { position: fixed; inset: 0; background: #020617; color: #fef3c7; display: grid; place-items: center; font-size: 1.25rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.45s ease; z-index: 40; }
+#sleepFade.show { opacity: 1; }
+#controlsHint { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(12,22,30,0.58); color: #f1f5f9; font-size: 0.76rem; padding: 5px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; z-index: 10; }
+#touchUI { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 12; }
+.dpad { display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto; }
+.dpad-mid { display: flex; gap: 5px; }
+#touchUI button { width: 46px; height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.35); background: rgba(15,23,42,0.55); color: #fff; font-size: 1rem; font-weight: 700; touch-action: none; }
+#touchUI button:active { background: rgba(56,189,248,0.82); }
+.action-btns { display: flex; gap: 7px; pointer-events: auto; }
+.action-btns .jump { width: 62px; background: rgba(14,116,144,0.82); font-size: 0.76rem; }
+@media (max-height: 480px) {
+  #touchUI button { width: 42px; height: 42px; }
+  .hud-left { padding: 4px 8px; }
+}
 @media (hover: hover) and (pointer: fine) { #touchUI { display: none; } }
 @media (hover: none) and (pointer: coarse) { #controlsHint { display: none; } }
